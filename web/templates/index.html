@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ meta.title }} · Kocaeli Üniversitesi</title>
+  <link rel="icon" href="{{ url_for('static', filename='kou_logo.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="{{ url_for('static', filename='kou_logo.png') }}" alt="Kocaeli Üniversitesi">
+      </div>
+      <nav>
+        {% set icons = {
+          "box": '<rect x="4" y="4" width="16" height="16"/>',
+          "gauss": '<path d="M3 16c2.2 0 3.2-9 6.2-9s3.6 9 6.4 9 3.4-9 5.4-9"/>',
+          "median": '<path d="M5 8h14M7 12h10M9 16h6"/>',
+          "kiyas": '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>'
+        } %}
+        {% for key, item in topics.items() %}
+        <a class="nav-item{% if key == topic %} active{% endif %}"
+           href="{{ url_for('page', topic=key, sample=sample, ksize=ksize, sigma=sigma) }}"
+           title="{{ item.title }}"
+           aria-label="{{ item.title }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true">{{ icons[key] | safe }}</svg>
+          <span>{{ item.title }}</span>
+        </a>
+        {% endfor %}
+      </nav>
+      <div class="sidebar-art" aria-hidden="true"></div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <button type="button" id="nav-toggle" class="hamburger" aria-expanded="true" aria-controls="sidebar" aria-label="Menüyü daralt">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="topbar-meta">
+          <span class="meta-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+            <span id="today">9 Aralık 2026</span>
+          </span>
+          <span class="meta-item">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>
+            <span id="clock">00:00:00</span>
+          </span>
+        </div>
+      </header>
+
+      <section class="content">
+        <h1>{{ meta.title }}</h1>
+        <p class="lead">{{ meta.lead }}</p>
+
+        <article class="card">
+          <form method="post" enctype="multipart/form-data" id="filter-form">
+            <div class="controls">
+              <label class="field">
+                <span>Görüntü</span>
+                <select name="sample">
+                  <option value="shapes" {% if sample == "shapes" %}selected{% endif %}>Kenarlı şekiller</option>
+                  <option value="gauss" {% if sample == "gauss" %}selected{% endif %}>Gauss gürültüsü</option>
+                  <option value="salt" {% if sample == "salt" %}selected{% endif %}>Tuz-biber</option>
+                  <option value="upload" {% if sample == "upload" %}selected{% endif %}>Yüklenen görüntü</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Çekirdek</span>
+                <select name="ksize">
+                  {% for size in kernels %}
+                  <option value="{{ size }}" {% if ksize == size %}selected{% endif %}>{{ size }} × {{ size }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+              <label class="field{% if not show_sigma %} hidden{% endif %}">
+                <span>Gauss sigma</span>
+                <input type="number" name="sigma" min="0" step="0.1" value="{{ sigma }}">
+              </label>
+              <label class="field grow">
+                <span>Dosya</span>
+                <input type="file" name="image" accept="image/png,image/jpeg,image/bmp,image/webp">
+              </label>
+              <button type="submit" id="apply">Uygula</button>
+            </div>
+          </form>
+
+          {% if error %}
+          <p class="error">{{ error }}</p>
+          {% endif %}
+
+          {% for panel in panels %}
+          <div class="block">
+            {% if panels|length > 1 %}
+            <h2>{{ panel.title }}</h2>
+            {% endif %}
+            <p class="method">{{ panel.method }}</p>
+            <div class="shots">
+              {% for label, src in panel.shots %}
+              <figure>
+                <figcaption>{{ label }}</figcaption>
+                <button type="button" class="shot-button" data-label="{{ panel.title }} · {{ label }}">
+                  <img src="{{ src }}" alt="{{ panel.title }} · {{ label }}">
+                </button>
+              </figure>
+              {% endfor %}
+            </div>
+            <div class="metrics">
+              {% for label, value in panel.metrics.items() %}
+              <div class="metric">
+                <span>{{ label }}</span>
+                <strong>{{ value }}</strong>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </article>
+      </section>
+    </div>
+  </div>
+  <dialog id="photo-modal" class="photo-modal">
+    <div class="modal-head">
+      <p id="modal-caption"></p>
+      <button type="button" class="modal-close" aria-label="Kapat">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <img id="modal-image" alt="">
+  </dialog>
+  <script>
+    const months = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"];
+    function tick() {
+      const now = new Date();
+      const pad = (value) => String(value).padStart(2, "0");
+      document.getElementById("today").textContent = now.getDate() + " " + months[now.getMonth()] + " " + now.getFullYear();
+      document.getElementById("clock").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+    }
+    tick();
+    setInterval(tick, 1000);
+    const shell = document.querySelector(".app");
+    const navToggle = document.getElementById("nav-toggle");
+    function setSidebar(closed) {
+      shell.classList.toggle("sidebar-closed", closed);
+      navToggle.setAttribute("aria-expanded", closed ? "false" : "true");
+      navToggle.setAttribute("aria-label", closed ? "Menüyü genişlet" : "Menüyü daralt");
+    }
+    setSidebar(localStorage.getItem("sidebar") === "closed");
+    navToggle.addEventListener("click", function () {
+      const closed = !shell.classList.contains("sidebar-closed");
+      setSidebar(closed);
+      localStorage.setItem("sidebar", closed ? "closed" : "open");
+    });
+    const photoModal = document.getElementById("photo-modal");
+    const modalImage = document.getElementById("modal-image");
+    const modalCaption = document.getElementById("modal-caption");
+    document.querySelectorAll(".shot-button").forEach(function (button) {
+      button.addEventListener("click", function () {
+        const image = button.querySelector("img");
+        modalImage.src = image.src;
+        modalImage.alt = image.alt;
+        modalCaption.textContent = button.getAttribute("data-label");
+        photoModal.showModal();
+      });
+    });
+    photoModal.querySelector(".modal-close").addEventListener("click", function () {
+      photoModal.close();
+    });
+    photoModal.addEventListener("click", function (event) {
+      if (event.target === photoModal) photoModal.close();
+    });
+    document.getElementById("filter-form").addEventListener("submit", function () {
+      const button = document.getElementById("apply");
+      button.disabled = true;
+      button.textContent = "Hesaplanıyor";
+    });
+  </script>
+</body>
+</html>

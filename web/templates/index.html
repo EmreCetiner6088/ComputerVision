@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ meta.title }} · Kocaeli Üniversitesi</title>
+  <title>Bilgisayarlı Görme</title>
   <link rel="icon" href="{{ url_for('static', filename='kou_logo.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=4) }}">
 </head>
 <body>
   <div class="app">
@@ -95,7 +95,6 @@
             {% if panels|length > 1 %}
             <h2>{{ panel.title }}</h2>
             {% endif %}
-            <p class="method">{{ panel.method }}</p>
             <div class="shots">
               {% for label, src in panel.shots %}
               <figure>

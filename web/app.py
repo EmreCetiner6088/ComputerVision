@@ -11,7 +11,6 @@ from flask import Flask, redirect, render_template, request, url_for
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-import filters_manual
 import images
 from compare import run_pair
 
@@ -108,32 +107,10 @@ def format_metric(score):
     }
 
 
-def method_line(name, ksize, sigma):
-    if name == "box":
-        weight = f"{1 / ksize:.4f}"
-        return (
-            f"OpenCV: cv2.blur · Manuel: her eksende {ksize} ağırlık {weight}, "
-            "sınır yansıtma 101, yuvarlama cvRound"
-        )
-    if name == "gauss":
-        fixed = filters_manual.fixed_gaussian_kernel(ksize, sigma)
-        coeffs = ", ".join(str(int(value)) for value in fixed)
-        sigma_text = "otomatik" if sigma == 0 else f"{sigma:g}"
-        return (
-            f"OpenCV: cv2.GaussianBlur · Manuel: Q8 çekirdek [{coeffs}], "
-            f"toplam 256, sigma {sigma_text}, sınır yansıtma 101"
-        )
-    return (
-        f"OpenCV: cv2.medianBlur · Manuel: {ksize}x{ksize} ortanca, "
-        "sınır kenarı tekrarlar"
-    )
-
-
 def build_panel(name, image, ksize, sigma):
     opencv_image, manual_image, diff, score = run_pair(name, image, ksize, sigma)
     return {
         "title": TOPICS[name]["title"],
-        "method": method_line(name, ksize, sigma),
         "shots": [
             ("Orijinal", png_data(image)),
             ("OpenCV", png_data(opencv_image)),

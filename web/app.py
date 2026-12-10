@@ -11,7 +11,6 @@ from flask import Flask, redirect, render_template, request, url_for
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-import images
 from compare import run_pair
 
 app = Flask(__name__)
@@ -23,27 +22,22 @@ TOPICS = {
     "box": {
         "title": "Box filtre",
         "lead": "Pencerenin aritmetik ortalaması. Keskin kenarı ve ince gürültüyü birlikte yumuşatır.",
-        "sample": "gauss",
     },
     "gauss": {
         "title": "Gauss filtre",
         "lead": "Merkeze yakın piksellere daha çok ağırlık verir. Sigma 0, OpenCV'nin kendi katsayısını seçer.",
-        "sample": "gauss",
     },
     "median": {
         "title": "Median filtre",
         "lead": "Pencerenin ortancasını yazar. Tuz-biber gürültüsünü kenarı dağıtmadan temizler.",
-        "sample": "salt",
     },
     "kiyas": {
         "title": "Kıyas",
         "lead": "Aynı görüntüde üç filtrenin OpenCV ve manuel sonuçları.",
-        "sample": "salt",
     },
 }
 
 FILTERS = ("box", "gauss", "median")
-SAMPLES = images.save_samples(ROOT / "data")
 
 
 def limit_size(image):
@@ -75,19 +69,15 @@ def read_upload(storage):
     return image
 
 
-def load_image(sample):
-    if sample == "upload":
-        if not UPLOAD.exists():
-            raise ValueError("Önce bir görüntü yükleyin.")
-        image = cv2.imread(str(UPLOAD), cv2.IMREAD_UNCHANGED)
-        if image is None:
-            raise ValueError("Yüklenen görüntü okunamadı.")
-        if image.ndim == 3 and image.shape[2] == 4:
-            image = cv2.cvtColor(image, cv2.COLOR_BGRA2BGR)
-        return limit_size(image)
-    if sample not in SAMPLES:
-        raise ValueError("Görüntü seçimi geçersiz.")
-    return SAMPLES[sample]
+def load_uploaded():
+    if not UPLOAD.exists():
+        return None
+    image = cv2.imread(str(UPLOAD), cv2.IMREAD_UNCHANGED)
+    if image is None:
+        raise ValueError("Yüklenen görüntü okunamadı.")
+    if image.ndim == 3 and image.shape[2] == 4:
+        image = cv2.cvtColor(image, cv2.COLOR_BGRA2BGR)
+    return limit_size(image)
 
 
 def png_data(image):
@@ -151,31 +141,26 @@ def page(topic):
     if request.method == "POST":
         ksize = read_ksize(request.form.get("ksize"))
         sigma = read_sigma(request.form.get("sigma"))
-        sample = request.form.get("sample", TOPICS[topic]["sample"])
         upload = request.files.get("image")
         try:
             if upload and upload.filename:
                 read_upload(upload)
-                sample = "upload"
-            if sample not in ("shapes", "gauss", "salt", "upload"):
-                sample = TOPICS[topic]["sample"]
+            elif not UPLOAD.exists():
+                error = "Bir fotoğraf seçin."
         except ValueError as exc:
             error = str(exc)
-            sample = TOPICS[topic]["sample"]
         if error is None:
-            return redirect(url_for("page", topic=topic, sample=sample, ksize=ksize, sigma=sigma))
+            return redirect(url_for("page", topic=topic, ksize=ksize, sigma=sigma))
     else:
         ksize = read_ksize(request.args.get("ksize", 5))
         sigma = read_sigma(request.args.get("sigma", 0))
-        sample = request.args.get("sample", TOPICS[topic]["sample"])
-        if sample not in ("shapes", "gauss", "salt", "upload"):
-            sample = TOPICS[topic]["sample"]
 
     panels = []
     try:
-        image = load_image(sample)
-        names = FILTERS if topic == "kiyas" else (topic,)
-        panels = [build_panel(name, image, ksize, sigma) for name in names]
+        image = load_uploaded()
+        if image is not None:
+            names = FILTERS if topic == "kiyas" else (topic,)
+            panels = [build_panel(name, image, ksize, sigma) for name in names]
     except ValueError as exc:
         error = str(exc)
 
@@ -184,7 +169,6 @@ def page(topic):
         topic=topic,
         meta=TOPICS[topic],
         topics=TOPICS,
-        sample=sample,
         ksize=ksize,
         sigma=sigma,
         kernels=KERNELS,

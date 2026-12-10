@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bilgisayarlı Görme</title>
   <link rel="icon" href="{{ url_for('static', filename='kou_logo.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=4) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=5) }}">
 </head>
 <body>
   <div class="app">
@@ -22,7 +22,7 @@
         } %}
         {% for key, item in topics.items() %}
         <a class="nav-item{% if key == topic %} active{% endif %}"
-           href="{{ url_for('page', topic=key, sample=sample, ksize=ksize, sigma=sigma) }}"
+           href="{{ url_for('page', topic=key, ksize=ksize, sigma=sigma) }}"
            title="{{ item.title }}"
            aria-label="{{ item.title }}">
           <svg viewBox="0 0 24 24" aria-hidden="true">{{ icons[key] | safe }}</svg>
@@ -58,15 +58,6 @@
           <form method="post" enctype="multipart/form-data" id="filter-form">
             <div class="controls">
               <label class="field">
-                <span>Görüntü</span>
-                <select name="sample">
-                  <option value="shapes" {% if sample == "shapes" %}selected{% endif %}>Kenarlı şekiller</option>
-                  <option value="gauss" {% if sample == "gauss" %}selected{% endif %}>Gauss gürültüsü</option>
-                  <option value="salt" {% if sample == "salt" %}selected{% endif %}>Tuz-biber</option>
-                  <option value="upload" {% if sample == "upload" %}selected{% endif %}>Yüklenen görüntü</option>
-                </select>
-              </label>
-              <label class="field">
                 <span>Çekirdek</span>
                 <select name="ksize">
                   {% for size in kernels %}
@@ -79,7 +70,7 @@
                 <input type="number" name="sigma" min="0" step="0.1" value="{{ sigma }}">
               </label>
               <label class="field grow">
-                <span>Dosya</span>
+                <span>Fotoğraf</span>
                 <input type="file" name="image" accept="image/png,image/jpeg,image/bmp,image/webp">
               </label>
               <button type="submit" id="apply">Uygula</button>
@@ -88,6 +79,8 @@
 
           {% if error %}
           <p class="error">{{ error }}</p>
+          {% elif not panels %}
+          <p class="hint">Fotoğraf seçip Uygula'ya basın.</p>
           {% endif %}
 
           {% for panel in panels %}

@@ -318,14 +318,23 @@ button:disabled {
   cursor: wait;
 }
 
-.error {
+.error,
+.hint {
   margin: 14px 0 0;
   padding: 10px 12px;
   border-radius: var(--radius);
-  background: #fdecec;
-  color: #9b1c1c;
   font-size: 15px;
   font-weight: 600;
+}
+
+.error {
+  background: #fdecec;
+  color: #9b1c1c;
+}
+
+.hint {
+  background: var(--green-soft);
+  color: var(--green-dark);
 }
 
 .block {

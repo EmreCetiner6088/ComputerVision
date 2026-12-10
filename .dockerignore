@@ -3,5 +3,5 @@
 __pycache__
 *.pyc
 *.pyo
-data/upload.png
+data/upload*.png
 results/

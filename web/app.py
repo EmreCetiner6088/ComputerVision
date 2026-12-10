@@ -14,9 +14,12 @@ sys.path.insert(0, str(ROOT / "src"))
 from compare import run_pair
 
 app = Flask(__name__)
-UPLOAD = ROOT / "data" / "upload.png"
 MAX_SIDE = 480
 KERNELS = (3, 5, 7)
+
+
+def upload_path(topic):
+    return ROOT / "data" / f"upload_{topic}.png"
 
 TOPICS = {
     "box": {
@@ -49,7 +52,7 @@ def limit_size(image):
     return cv2.resize(image, size, interpolation=cv2.INTER_AREA)
 
 
-def read_upload(storage):
+def read_upload(storage, topic):
     raw = storage.read()
     if not raw:
         raise ValueError("Dosya boş.")
@@ -64,15 +67,21 @@ def read_upload(storage):
     if image.dtype != np.uint8:
         raise ValueError("Yalnızca 8 bit görüntü kullanılabilir.")
     image = limit_size(image)
-    UPLOAD.parent.mkdir(parents=True, exist_ok=True)
-    cv2.imwrite(str(UPLOAD), image)
+    target = upload_path(topic)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    ok, encoded = cv2.imencode(".png", image)
+    if not ok:
+        raise ValueError("Görüntü kaydedilemedi.")
+    target.write_bytes(encoded.tobytes())
     return image
 
 
-def load_uploaded():
-    if not UPLOAD.exists():
+def load_uploaded(topic):
+    target = upload_path(topic)
+    if not target.exists():
         return None
-    image = cv2.imread(str(UPLOAD), cv2.IMREAD_UNCHANGED)
+    raw = target.read_bytes()
+    image = cv2.imdecode(np.frombuffer(raw, dtype=np.uint8), cv2.IMREAD_UNCHANGED)
     if image is None:
         raise ValueError("Yüklenen görüntü okunamadı.")
     if image.ndim == 3 and image.shape[2] == 4:
@@ -144,8 +153,8 @@ def page(topic):
         upload = request.files.get("image")
         try:
             if upload and upload.filename:
-                read_upload(upload)
-            elif not UPLOAD.exists():
+                read_upload(upload, topic)
+            elif not upload_path(topic).exists():
                 error = "Bir fotoğraf seçin."
         except ValueError as exc:
             error = str(exc)
@@ -157,7 +166,7 @@ def page(topic):
 
     panels = []
     try:
-        image = load_uploaded()
+        image = load_uploaded(topic)
         if image is not None:
             names = FILTERS if topic == "kiyas" else (topic,)
             panels = [build_panel(name, image, ksize, sigma) for name in names]

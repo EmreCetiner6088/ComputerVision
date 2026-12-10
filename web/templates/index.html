@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +8,7 @@
   <link rel="icon" href="{{ url_for('static', filename='kou_logo.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=5) }}">
 </head>
+
 <body>
   <div class="app">
     <aside class="sidebar" id="sidebar">
@@ -15,16 +17,19 @@
       </div>
       <nav>
         {% set icons = {
-          "box": '<rect x="4" y="4" width="16" height="16"/>',
-          "gauss": '<path d="M3 16c2.2 0 3.2-9 6.2-9s3.6 9 6.4 9 3.4-9 5.4-9"/>',
-          "median": '<path d="M5 8h14M7 12h10M9 16h6"/>',
-          "kiyas": '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>'
+        "box": '
+        <rect x="4" y="4" width="16" height="16" />',
+        "gauss": '
+        <path d="M3 16c2.2 0 3.2-9 6.2-9s3.6 9 6.4 9 3.4-9 5.4-9" />',
+        "median": '
+        <path d="M5 8h14M7 12h10M9 16h6" />',
+        "kiyas": '
+        <rect x="4" y="4" width="7" height="7" />
+        <rect x="13" y="13" width="7" height="7" />'
         } %}
         {% for key, item in topics.items() %}
-        <a class="nav-item{% if key == topic %} active{% endif %}"
-           href="{{ url_for('page', topic=key, ksize=ksize, sigma=sigma) }}"
-           title="{{ item.title }}"
-           aria-label="{{ item.title }}">
+        <a class="nav-item{% if key == topic %} active{% endif %}" href="{{ url_for('page', topic=key) }}"
+          title="{{ item.title }}" aria-label="{{ item.title }}">
           <svg viewBox="0 0 24 24" aria-hidden="true">{{ icons[key] | safe }}</svg>
           <span>{{ item.title }}</span>
         </a>
@@ -35,16 +40,25 @@
 
     <div class="main">
       <header class="topbar">
-        <button type="button" id="nav-toggle" class="hamburger" aria-expanded="true" aria-controls="sidebar" aria-label="Menüyü daralt">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <button type="button" id="nav-toggle" class="hamburger" aria-expanded="true" aria-controls="sidebar"
+          aria-label="Menüyü daralt">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
         </button>
         <div class="topbar-meta">
           <span class="meta-item">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="1"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="4" y="5" width="16" height="15" rx="1" />
+              <path d="M8 3v4M16 3v4M4 10h16" />
+            </svg>
             <span id="today">9 Aralık 2026</span>
           </span>
           <span class="meta-item">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v5l3 2"/></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="8" />
+              <path d="M12 8v5l3 2" />
+            </svg>
             <span id="clock">00:00:00</span>
           </span>
         </div>
@@ -61,7 +75,7 @@
                 <span>Çekirdek</span>
                 <select name="ksize">
                   {% for size in kernels %}
-                  <option value="{{ size }}" {% if ksize == size %}selected{% endif %}>{{ size }} × {{ size }}</option>
+                  <option value="{{ size }}" {% if ksize==size %}selected{% endif %}>{{ size }} × {{ size }}</option>
                   {% endfor %}
                 </select>
               </label>
@@ -116,7 +130,9 @@
     <div class="modal-head">
       <p id="modal-caption"></p>
       <button type="button" class="modal-close" aria-label="Kapat">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
       </button>
     </div>
     <img id="modal-image" alt="">
@@ -169,4 +185,5 @@
     });
   </script>
 </body>
+
 </html>

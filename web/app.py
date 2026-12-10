@@ -34,13 +34,7 @@ TOPICS = {
         "title": "Median filtre",
         "lead": "Pencerenin ortancasını yazar. Tuz-biber gürültüsünü kenarı dağıtmadan temizler.",
     },
-    "kiyas": {
-        "title": "Kıyas",
-        "lead": "Aynı görüntüde üç filtrenin OpenCV ve manuel sonuçları.",
-    },
 }
-
-FILTERS = ("box", "gauss", "median")
 
 
 def limit_size(image):
@@ -168,8 +162,7 @@ def page(topic):
     try:
         image = load_uploaded(topic)
         if image is not None:
-            names = FILTERS if topic == "kiyas" else (topic,)
-            panels = [build_panel(name, image, ksize, sigma) for name in names]
+            panels = [build_panel(topic, image, ksize, sigma)]
     except ValueError as exc:
         error = str(exc)
 
@@ -183,7 +176,7 @@ def page(topic):
         kernels=KERNELS,
         panels=panels,
         error=error,
-        show_sigma=topic in ("gauss", "kiyas"),
+        show_sigma=topic == "gauss",
     )
 
 

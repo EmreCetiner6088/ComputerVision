@@ -22,10 +22,7 @@
         "gauss": '
         <path d="M3 16c2.2 0 3.2-9 6.2-9s3.6 9 6.4 9 3.4-9 5.4-9" />',
         "median": '
-        <path d="M5 8h14M7 12h10M9 16h6" />',
-        "kiyas": '
-        <rect x="4" y="4" width="7" height="7" />
-        <rect x="13" y="13" width="7" height="7" />'
+        <path d="M5 8h14M7 12h10M9 16h6" />'
         } %}
         {% for key, item in topics.items() %}
         <a class="nav-item{% if key == topic %} active{% endif %}" href="{{ url_for('page', topic=key) }}"
@@ -72,7 +69,7 @@
           <form method="post" enctype="multipart/form-data" id="filter-form">
             <div class="controls">
               <label class="field">
-                <span>Çekirdek</span>
+                <span>Filtre boyutu</span>
                 <select name="ksize">
                   {% for size in kernels %}
                   <option value="{{ size }}" {% if ksize==size %}selected{% endif %}>{{ size }} × {{ size }}</option>

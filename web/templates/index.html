@@ -6,11 +6,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bilgisayarlı Görme</title>
   <link rel="icon" href="{{ url_for('static', filename='kou_logo.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=5) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=6) }}">
 </head>
 
 <body>
   <div class="app">
+    <div class="sidebar-backdrop" id="sidebar-backdrop" aria-hidden="true"></div>
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <img src="{{ url_for('static', filename='kou_logo.png') }}" alt="Kocaeli Üniversitesi">
@@ -146,16 +147,31 @@
     setInterval(tick, 1000);
     const shell = document.querySelector(".app");
     const navToggle = document.getElementById("nav-toggle");
+    const backdrop = document.getElementById("sidebar-backdrop");
+    const mobileQuery = window.matchMedia("(max-width: 860px)");
     function setSidebar(closed) {
       shell.classList.toggle("sidebar-closed", closed);
       navToggle.setAttribute("aria-expanded", closed ? "false" : "true");
       navToggle.setAttribute("aria-label", closed ? "Menüyü genişlet" : "Menüyü daralt");
     }
-    setSidebar(localStorage.getItem("sidebar") === "closed");
+    function syncSidebarMode() {
+      if (mobileQuery.matches) {
+        setSidebar(true);
+      } else {
+        setSidebar(localStorage.getItem("sidebar") === "closed");
+      }
+    }
+    syncSidebarMode();
+    mobileQuery.addEventListener("change", syncSidebarMode);
     navToggle.addEventListener("click", function () {
       const closed = !shell.classList.contains("sidebar-closed");
       setSidebar(closed);
-      localStorage.setItem("sidebar", closed ? "closed" : "open");
+      if (!mobileQuery.matches) {
+        localStorage.setItem("sidebar", closed ? "closed" : "open");
+      }
+    });
+    backdrop.addEventListener("click", function () {
+      setSidebar(true);
     });
     const photoModal = document.getElementById("photo-modal");
     const modalImage = document.getElementById("modal-image");

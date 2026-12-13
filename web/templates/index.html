@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Bilgisayarlı Görme</title>
   <link rel="icon" href="{{ url_for('static', filename='kou_logo.png') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=6) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=11) }}">
 </head>
 
 <body>
@@ -33,7 +33,15 @@
         </a>
         {% endfor %}
       </nav>
-      <div class="sidebar-art" aria-hidden="true"></div>
+      <div class="sidebar-art">
+        <a class="nav-item sidebar-sunum-btn" href="{{ url_for('static', filename='sunum.pptx') }}"
+          download="sunum.pptx" title="Sunumu indir" aria-label="Sunumu indir">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+          </svg>
+          <span>Sunumu indir</span>
+        </a>
+      </div>
     </aside>
 
     <div class="main">
@@ -70,7 +78,7 @@
           <form method="post" enctype="multipart/form-data" id="filter-form">
             <div class="controls">
               <label class="field">
-                <span>Filtre boyutu</span>
+                <span>Kernel boyutu</span>
                 <select name="ksize">
                   {% for size in kernels %}
                   <option value="{{ size }}" {% if ksize==size %}selected{% endif %}>{{ size }} × {{ size }}</option>

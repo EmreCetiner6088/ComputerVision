@@ -8,6 +8,7 @@
   --line: #e6e8ec;
   --canvas: #f3f5f7;
   --radius: 5px;
+  --sidebar-w: 264px;
 }
 
 * {
@@ -50,6 +51,10 @@ body {
   height: 100vh;
   overflow: hidden;
   transition: flex-basis 0.2s ease, width 0.2s ease;
+}
+
+.app.sidebar-closed {
+  --sidebar-w: 72px;
 }
 
 .app.sidebar-closed .sidebar {
@@ -150,9 +155,30 @@ nav {
 .sidebar-art {
   margin-top: auto;
   height: 210px;
+  display: flex;
+  align-items: flex-end;
+  padding: 16px 12px;
   background:
     linear-gradient(to bottom, #fff 0%, rgba(255, 255, 255, 0.94) 16%, rgba(255, 255, 255, 0) 58%),
     radial-gradient(120% 90% at 18% 100%, #006b38 0%, #009c54 46%, #8fd4ae 100%);
+}
+
+.sidebar-sunum-btn {
+  width: 100%;
+  background: transparent;
+  color: #fff;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.sidebar-sunum-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.app.sidebar-closed .sidebar-art {
+  height: 96px;
+  padding: 12px 8px;
 }
 
 .main {
@@ -201,14 +227,16 @@ nav {
 
 .topbar-meta {
   position: absolute;
-  left: 50%;
+  left: calc(50vw - var(--sidebar-w));
   transform: translateX(-50%);
+  transition: left 0.2s ease;
   display: flex;
   align-items: center;
   gap: 22px;
   color: var(--muted);
   font-size: 15px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .meta-item {
@@ -515,6 +543,11 @@ button.modal-close:hover {
 }
 
 @media (max-width: 860px) {
+  .app,
+  .app.sidebar-closed {
+    --sidebar-w: 0px;
+  }
+
   .sidebar {
     position: fixed;
     left: 0;
@@ -529,7 +562,11 @@ button.modal-close:hover {
     box-shadow: 0 12px 32px rgba(16, 24, 40, 0.16);
   }
 
-  .app.sidebar-closed .sidebar {
+  .app.sidebar-closed {
+  --sidebar-w: 72px;
+}
+
+.app.sidebar-closed .sidebar {
     width: 264px;
     flex-basis: 264px;
     transform: translateX(-100%);
@@ -552,7 +589,7 @@ button.modal-close:hover {
     clip: auto;
     white-space: normal;
   }
-  .app.sidebar-closed .sidebar-art { height: 210px; }
+  .app.sidebar-closed .sidebar-art { height: 210px; padding: 16px 12px; }
 
   .sidebar-backdrop {
     display: block;
@@ -567,13 +604,10 @@ button.modal-close:hover {
   }
 
   .topbar {
-    justify-content: space-between;
     padding: 0 14px;
   }
 
   .topbar-meta {
-    position: static;
-    transform: none;
     gap: 14px;
     font-size: 13px;
   }

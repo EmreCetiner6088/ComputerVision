@@ -97,6 +97,8 @@ def format_metric(score):
         "MSE": f"{score['mse']:.3f}",
         "PSNR": psnr,
         "Maks. fark": str(score["max_abs"]),
+        "OpenCV süre": f"{score['opencv_ms']:.2f} ms",
+        "Manuel süre": f"{score['manual_ms']:.2f} ms",
     }
 
 

@@ -506,7 +506,7 @@ button.modal-close:hover {
 
 .metrics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   margin-top: 14px;
 }
@@ -543,6 +543,7 @@ button.modal-close:hover {
 }
 
 @media (max-width: 860px) {
+
   .app,
   .app.sidebar-closed {
     --sidebar-w: 0px;
@@ -563,24 +564,34 @@ button.modal-close:hover {
   }
 
   .app.sidebar-closed {
-  --sidebar-w: 72px;
-}
+    --sidebar-w: 72px;
+  }
 
-.app.sidebar-closed .sidebar {
+  .app.sidebar-closed .sidebar {
     width: 264px;
     flex-basis: 264px;
     transform: translateX(-100%);
     box-shadow: none;
   }
 
-  .app.sidebar-closed .brand { padding: 18px 12px 10px; }
-  .app.sidebar-closed .brand img { height: 108px; }
-  .app.sidebar-closed nav { padding: 6px 12px 0; }
+  .app.sidebar-closed .brand {
+    padding: 18px 12px 10px;
+  }
+
+  .app.sidebar-closed .brand img {
+    height: 108px;
+  }
+
+  .app.sidebar-closed nav {
+    padding: 6px 12px 0;
+  }
+
   .app.sidebar-closed .nav-item {
     justify-content: flex-start;
     gap: 10px;
     padding: 10px 12px;
   }
+
   .app.sidebar-closed .nav-item span {
     position: static;
     width: auto;
@@ -589,7 +600,11 @@ button.modal-close:hover {
     clip: auto;
     white-space: normal;
   }
-  .app.sidebar-closed .sidebar-art { height: 210px; padding: 16px 12px; }
+
+  .app.sidebar-closed .sidebar-art {
+    height: 210px;
+    padding: 16px 12px;
+  }
 
   .sidebar-backdrop {
     display: block;
@@ -616,7 +631,9 @@ button.modal-close:hover {
     padding: 20px 18px 32px;
   }
 
-  h1 { font-size: 24px; }
+  h1 {
+    font-size: 24px;
+  }
 }
 
 @media (max-width: 560px) {
@@ -625,13 +642,17 @@ button.modal-close:hover {
     font-size: 12.5px;
   }
 
-  .meta-item { gap: 5px; }
+  .meta-item {
+    gap: 5px;
+  }
 
   .content {
     padding: 16px 12px 28px;
   }
 
-  h1 { font-size: 22px; }
+  h1 {
+    font-size: 22px;
+  }
 
   .lead {
     font-size: 14px;
